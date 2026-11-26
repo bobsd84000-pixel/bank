@@ -7,7 +7,10 @@
 <meta name="description" content="Simule ton investissement en ETF : PEA ou compte-titres, impact des frais de ta banque, capital net après impôt.">
 <meta property="og:title" content="Bank — Simule ton PEA et tes ETF">
 <meta property="og:description" content="PEA ou compte-titres, frais de banque, capital net : tout en un écran.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%238E2C3B'/%3E%3Cpath d='M28 84 L50 62 L66 74 L94 42' fill='none' stroke='%23FFFFFF' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M84 42 L94 42 L94 52' fill='none' stroke='%23FFFFFF' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Bank">
+<script>(function(){try{var t=localStorage.getItem("bank-theme");if(t!=="base"&&t!=="clair")t=matchMedia("(prefers-color-scheme: dark)").matches?"base":"clair";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="clair"}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -15,12 +18,18 @@
   --fond:#F4EEE3; --encre:#3B2A1E; --accent:#8E2C3B; --sur-accent:#FFFFFF;
   --surface:#FBF8F2; --ligne:#DCD2C2; --doux:#6B5A4B;
   --r-ctrl:6px; --r-carte:12px; --pas:24px;
+  --blanc:#FFFFFF; --accent-fonce:#7A2533; --voile:rgba(59,42,30,.4);
   --titre:"Newsreader",Georgia,serif; --texte:"Public Sans",system-ui,sans-serif;
+}
+[data-theme="base"]{
+  --fond:#1A1412; --encre:#F2E9DD; --accent:#E58A95; --sur-accent:#1A1412;
+  --surface:#241C19; --ligne:#3D312C; --doux:#B9A898;
+  --blanc:#2C2320; --accent-fonce:#EFA3AC; --voile:rgba(0,0,0,.6);
 }
 *{box-sizing:border-box;margin:0}
 body{background:var(--fond);color:var(--encre);font:16px/1.5 var(--texte);-webkit-text-size-adjust:100%}
 .wrap{max-width:960px;margin:0 auto;padding:var(--pas) 18px}
-header.top{display:flex;align-items:center;gap:10px;padding-bottom:var(--pas)}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-bottom:var(--pas)}
 header.top b{font:600 22px var(--titre)}
 header.top span{color:var(--doux);font-size:14px}
 h1{font:600 clamp(28px,7vw,40px)/1.1 var(--titre);max-width:18ch}
@@ -33,13 +42,14 @@ section{margin-bottom:calc(var(--pas)*2)}
 label{display:block;font-size:14px;font-weight:500;margin:14px 0 4px}
 label:first-child{margin-top:0}
 .champ{display:flex;align-items:center;gap:8px}
-input[type=number]{width:100%;font:500 17px var(--texte);color:var(--encre);background:#fff;border:1px solid var(--ligne);border-radius:var(--r-ctrl);padding:10px 12px}
+input[type=number]{width:100%;font:500 17px var(--texte);color:var(--encre);background:var(--blanc);border:1px solid var(--ligne);border-radius:var(--r-ctrl);padding:10px 12px}
 input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .unite{color:var(--doux);font-size:14px;min-width:42px}
 .aide{color:var(--doux);font-size:13px;margin-top:4px}
 .resultat{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
-.bloc{border:1px solid var(--ligne);border-radius:var(--r-carte);padding:14px;background:#fff}
-.bloc.gagnant{border:2px solid var(--accent)}
+.bloc{border:1px solid var(--ligne);border-radius:var(--r-carte);padding:14px;background:var(--blanc)}
+.bloc.gagnant{background:var(--accent);color:var(--sur-accent);border-color:var(--accent)}
+.bloc.gagnant small,.bloc.gagnant em{color:var(--sur-accent)}
 .bloc small{display:block;color:var(--doux);font-size:13px}
 .bloc strong{display:block;font:600 26px var(--titre);margin:2px 0}
 .bloc em{font-style:normal;font-size:13px;color:var(--doux)}
@@ -60,17 +70,26 @@ dl dd{color:var(--doux);margin:2px 0 0}
 footer{border-top:1px solid var(--ligne);padding-top:16px;font-size:13px;color:var(--doux)}
 footer button{background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;padding:0;cursor:pointer;margin-right:14px}
 dialog{border:1px solid var(--ligne);border-radius:var(--r-carte);padding:20px;max-width:520px;width:calc(100% - 32px);background:var(--surface);color:var(--encre)}
-dialog::backdrop{background:rgba(59,42,30,.4)}
+dialog::backdrop{background:var(--voile)}
 dialog h3{font:600 20px var(--titre);margin-bottom:10px}
 dialog p{margin-bottom:10px;font-size:15px}
 .btn{background:var(--accent);color:var(--sur-accent);border:0;border-radius:var(--r-ctrl);padding:10px 16px;font:600 15px var(--texte);cursor:pointer}
-.btn:hover{background:#7A2533}
+.btn:hover{background:var(--accent-fonce)}
+.theme{margin-left:auto;display:flex;border:1px solid var(--ligne);border-radius:var(--r-ctrl);overflow:hidden}
+.theme button{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--doux);font:500 13px var(--texte);padding:8px 10px;cursor:pointer}
+.theme button[aria-pressed="true"]{background:var(--encre);color:var(--fond)}
+.theme svg{width:16px;height:16px}
+.g-ligne{stroke:var(--ligne)}.g-txt{fill:var(--doux)}.g-verse{stroke:var(--doux)}.g-cap{stroke:var(--accent)}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-<header class="top"><b>Bank</b><span>ton investissement en ETF, chiffré</span></header>
+<header class="top"><b>Bank</b><span>ton investissement en ETF, chiffré</span>
+<div class="theme" role="group" aria-label="Thème">
+<button type="button" data-t="base" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Base</button>
+<button type="button" data-t="clair" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Clair</button>
+</div></header>
 
 <h1>Combien te restera-t-il vraiment, après frais et impôts ?</h1>
 <p class="intro">Mets ton versement de départ, ce que tu ajoutes chaque mois et la durée. Bank compare un PEA et un compte-titres, net d'impôt.</p>
@@ -236,13 +255,16 @@ function graph(s,ans){
   const path=k=>s.map((p,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(p[k]).toFixed(1)).join(" ");
   let g="";
   for(let k=0;k<=4;k++){const val=max*k/4,yy=y(val);
-    g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#DCD2C2"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="#6B5A4B">${val>=1000?Math.round(val/1000)+" k":Math.round(val)}</text>`}
+    g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" class="g-ligne"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" class="g-txt">${val>=1000?Math.round(val/1000)+" k":Math.round(val)}</text>`}
   const pas=Math.max(1,Math.ceil(ans/6));
-  for(let i=0;i<s.length;i+=pas)g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#6B5A4B">${i} an${i>1?"s":""}</text>`;
-  g+=`<path d="${path("v")}" fill="none" stroke="#6B5A4B" stroke-width="2" stroke-dasharray="5 4"/>`;
-  g+=`<path d="${path("c")}" fill="none" stroke="#8E2C3B" stroke-width="2.5"/>`;
+  for(let i=0;i<s.length;i+=pas)g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="11" class="g-txt">${i} an${i>1?"s":""}</text>`;
+  g+=`<path d="${path("v")}" fill="none" class="g-verse" stroke-width="2" stroke-dasharray="5 4"/>`;
+  g+=`<path d="${path("c")}" fill="none" class="g-cap" stroke-width="2.5"/>`;
   $("graph").innerHTML=g;
 }
+function majTheme(){const t=document.documentElement.dataset.theme;document.querySelectorAll(".theme button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t))}
+document.querySelectorAll(".theme button").forEach(b=>b.addEventListener("click",()=>{document.documentElement.dataset.theme=b.dataset.t;try{localStorage.setItem("bank-theme",b.dataset.t)}catch(e){}majTheme()}));
+majTheme();
 calc();
 </script>
 </body>
